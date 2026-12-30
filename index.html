@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>选题与封面灵感海选库 · B站爆款拆解参考</title>
+<meta name="robots" content="noindex, nofollow, noimageindex" />
+<meta name="googlebot" content="noindex, nofollow, noimageindex" />
+<title>内部选题研究参考</title>
 <style>
   :root {
     --bg: #0a0d13;
@@ -239,6 +241,45 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* Access Gate & Watermark */
+  #appShell { display: none; }
+  .gate-screen {
+    position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(circle at 50% 25%, #161f33 0%, #0a0d13 65%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .gate-card {
+    width: 100%; max-width: 390px;
+    background: rgba(21, 27, 42, 0.94); border: 1px solid var(--border-strong);
+    border-radius: 16px; padding: 28px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .gate-badge {
+    align-self: flex-start; font-size: 11px; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px;
+    background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.38); color: #fde68a;
+  }
+  .gate-card h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+  .gate-desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .gate-form { display: flex; flex-direction: column; gap: 10px; }
+  .gate-form input { width: 100%; padding: 10px 12px; font-size: 14px; border-radius: 9px; background: #0c111b; }
+  .gate-form button { padding: 10px; font-size: 13px; border-radius: 9px; }
+  .gate-err { min-height: 16px; font-size: 12px; color: #fda4af; }
+  .gate-note { font-size: 11px; color: #64748b; border-top: 1px solid var(--border); padding-top: 10px; line-height: 1.5; }
+  .notice-bar {
+    font-size: 11px; color: #fde68a;
+    background: rgba(245, 158, 11, 0.1); border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+    padding: 4px 18px; text-align: center;
+  }
+  .wm {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.13); transform: rotate(-18deg); user-select: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
   @media (max-width: 1120px) {
     .insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .m-cols { grid-template-columns: 1fr; }
@@ -251,6 +292,23 @@
 </style>
 </head>
 <body>
+<!-- Access Gate (zero data/image fetched until unlocked) -->
+<div class="gate-screen" id="gate">
+  <div class="gate-card">
+    <span class="gate-badge">🔒 内部研究参考</span>
+    <h2>请输入访问口令</h2>
+    <p class="gate-desc">本页仅用于个人短视频选题与封面结构研究，不对公众开放。未通过口令验证前不会加载任何数据或图片。</p>
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <input id="gateInput" type="password" placeholder="输入访问口令" aria-label="访问口令" autofocus />
+      <button type="submit" class="primary">解锁进入</button>
+      <div class="gate-err" id="gateErr"></div>
+    </form>
+    <div class="gate-note">声明：仅限个人选题研究参考，严禁商用、搬运或外传。所有画面版权归原作者所有。</div>
+  </div>
+</div>
+
+<div id="appShell">
+<div class="notice-bar">🔒 内部选题研究参考 · 仅限个人学习与方向探索，严禁商用、搬运及外传</div>
 <header>
   <div class="hdr-inner">
     <div class="top-row">
@@ -260,10 +318,11 @@
         <span class="meta-pill" id="metaAuthors"></span>
       </div>
       <div class="top-actions">
-        <button id="btnView">视图：单图灵感墙</button>
+        <button id="btnView">👁 对比原图</button>
         <button id="btnRandom">🎲 随机抽 6 条</button>
         <button id="btnShortlist">★ 备选单 (<span id="slCount">0</span>)</button>
         <button id="btnReset" class="ghost">重置筛选</button>
+        <button id="btnLock" class="ghost" title="清除本地解锁状态并重新上锁">🔒 锁定</button>
       </div>
     </div>
 
@@ -314,7 +373,7 @@
     <div class="m-head">
       <div class="m-head-title" id="mTitle"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button id="btnFlip">⇄ 切换对照 (Space)</button>
+        <button id="btnFlip">👁 对照原图 (Space)</button>
         <button id="btnCopyCard" class="primary">📋 复制 Markdown 选题卡</button>
         <button id="btnCloseModal">✕ 关闭 (Esc)</button>
       </div>
@@ -384,8 +443,11 @@
 </div>
 
 <div class="toast" id="toast"></div>
+</div>
 
 <script>
+const EXPECTED_HASH = "91a8617221bf95afa63cb6f1c52368847cf97b086e017bcf64d458d72841607e";
+const AUTH_KEY = "zzy_bili_ref_auth_v1";
 const SHORTLIST_KEY = "zzy_ideation_shortlist_v1";
 const PAGE_SIZE = 36;
 
@@ -400,13 +462,76 @@ let AUTHOR_FILTER = "";
 let RANDOM_IDS = null; // Set<string> | null
 let SHUFFLE_SEED = new Map();
 let MODAL_IDX = -1;
-let FLIP_STATE = 0; // 0=dual, 1=solo-new, 2=solo-orig
+let FLIP_STATE = 1; // 1=solo-new (default hide orig), 0=dual, 2=solo-orig
 
 let SHORTLIST = [];
 try {
   const saved = JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "[]");
   if (Array.isArray(saved)) SHORTLIST = saved;
 } catch { SHORTLIST = []; }
+
+function sha256Fallback(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const maxWord = Math.pow(2, 32);
+  let i, j, result = "";
+  const words = [];
+  const bytes = new TextEncoder().encode(ascii);
+  const bitLen = bytes.length * 8;
+  const hash = [];
+  const k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let cand = 2; primeCounter < 64; cand++) {
+    if (!isComposite[cand]) {
+      for (i = 0; i < 313; i += cand) isComposite[i] = cand;
+      hash[primeCounter] = (Math.pow(cand, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(cand, 1 / 3) * maxWord) | 0;
+    }
+  }
+  const padded = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  for (i = 0; i < padded.length; i++) words[i >> 2] |= padded[i] << ((3 - (i % 4)) * 8);
+  words[words.length - 1] = bitLen & 0xffffffff;
+  words[words.length - 2] = Math.floor(bitLen / maxWord);
+  for (j = 0; j < words.length; ) {
+    const w = words.slice(j, j += 16);
+    const oldHash = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+        (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      const temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function sha256Hex(str) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return sha256Fallback(str);
+}
+
+function unlockApp() {
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("appShell").style.display = "block";
+  document.title = "选题与封面灵感海选库 · 内部研究参考";
+  init();
+}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -675,12 +800,13 @@ function renderGrid() {
       return `
         <article class="card ${it.mark === "star" ? "is-star" : ""} ${saved ? "in-shortlist" : ""}">
           <div class="media" data-gidx="${gIdx}">
-            <div class="pane orig-pane">
+            ${COMPARE_MODE ? `<div class="pane orig-pane">
               <img loading="lazy" src="./${esc(it.orig)}" alt="原封面" />
               <span class="badge-tl">原图 · ${esc(it.author)}</span>
-            </div>
+            </div>` : ""}
             <div class="pane">
               <img loading="lazy" src="./${esc(it.swapped)}" alt="${esc(it.title)}" />
+              <span class="wm">内部研究参考</span>
               ${it.mark === "star" ? `<span class="badge-tl star">★ 标星</span>` : `<span class="badge-tl">${esc(it.author)}</span>`}
               ${it.v1_tier ? `<span class="badge-tr tier-${esc(it.v1_tier)}">${esc(it.v1_tier)}</span>` : ""}
               <span class="badge-bl">▶ ${fmtViews(it.views)}</span>
@@ -776,7 +902,7 @@ function formatMarkdownCard(it) {
 function openModal(idx) {
   if (!FILTERED.length) return;
   MODAL_IDX = Math.max(0, Math.min(FILTERED.length - 1, idx));
-  FLIP_STATE = 0;
+  FLIP_STATE = 1; // Default collapse original cover until clicked
   renderModal();
   document.getElementById("modalBg").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -794,7 +920,14 @@ function renderModal() {
   document.getElementById("mTitle").textContent =
     `[${MODAL_IDX + 1}/${FILTERED.length}] ${it.mark === "star" ? "★ " : ""}${it.title}`;
   document.getElementById("mImgNew").src = "./" + it.swapped;
-  document.getElementById("mImgOrig").src = "./" + it.orig;
+  const origImg = document.getElementById("mImgOrig");
+  if (FLIP_STATE === 1) {
+    origImg.removeAttribute("src");
+  } else {
+    origImg.src = "./" + it.orig;
+  }
+  const flipBtn = document.getElementById("btnFlip");
+  flipBtn.textContent = FLIP_STATE === 1 ? "👁 对照原图 (Space)" : (FLIP_STATE === 0 ? "⇄ 仅看原图 (Space)" : "⇄ 收起原图 (Space)");
   document.getElementById("mRepLbl").textContent = it.template_replicability || "";
   document.getElementById("mOrigLbl").textContent = `${it.author} · ▶ ${fmtViews(it.views)}`;
   const mi = document.getElementById("mImages");
@@ -912,8 +1045,13 @@ document.getElementById("txtSearch").oninput = () => {
 
 document.getElementById("btnView").onclick = () => {
   COMPARE_MODE = !COMPARE_MODE;
-  document.getElementById("btnView").textContent = COMPARE_MODE ? "视图：原图·本人对比" : "视图：单图灵感墙";
+  document.getElementById("btnView").textContent = COMPARE_MODE ? "👁 收起原图" : "👁 对比原图";
   renderGrid();
+};
+
+document.getElementById("btnLock").onclick = () => {
+  try { localStorage.removeItem(AUTH_KEY); } catch {}
+  location.reload();
 };
 
 document.getElementById("btnRandom").onclick = () => {
@@ -947,7 +1085,10 @@ document.getElementById("btnReset").onclick = () => {
 
 document.getElementById("btnCloseModal").onclick = closeModal;
 document.getElementById("modalBg").onclick = e => { if (e.target.id === "modalBg") closeModal(); };
-document.getElementById("btnFlip").onclick = () => { FLIP_STATE = (FLIP_STATE + 1) % 3; renderModal(); };
+document.getElementById("btnFlip").onclick = () => {
+  FLIP_STATE = FLIP_STATE === 1 ? 0 : (FLIP_STATE === 0 ? 2 : 1);
+  renderModal();
+};
 document.getElementById("btnPrev").onclick = () => stepModal(-1);
 document.getElementById("btnNext").onclick = () => stepModal(1);
 document.getElementById("btnModalSave").onclick = () => {
@@ -986,10 +1127,55 @@ document.addEventListener("keydown", e => {
   if (k === "escape") closeModal();
   else if (k === "arrowleft" || k === "a") stepModal(-1);
   else if (k === "arrowright" || k === "d") stepModal(1);
-  else if (k === " ") { e.preventDefault(); FLIP_STATE = (FLIP_STATE + 1) % 3; renderModal(); }
+  else if (k === " ") {
+    e.preventDefault();
+    FLIP_STATE = FLIP_STATE === 1 ? 0 : (FLIP_STATE === 0 ? 2 : 1);
+    renderModal();
+  }
 });
 
-init();
+document.getElementById("gateForm").onsubmit = async e => {
+  e.preventDefault();
+  const val = document.getElementById("gateInput").value.trim();
+  const errEl = document.getElementById("gateErr");
+  if (!val) { errEl.textContent = "请输入访问口令"; return; }
+  const h = await sha256Hex(val);
+  if (h === EXPECTED_HASH) {
+    try { localStorage.setItem(AUTH_KEY, EXPECTED_HASH); } catch {}
+    errEl.textContent = "";
+    unlockApp();
+  } else {
+    errEl.textContent = "口令不正确，请重试";
+    document.getElementById("gateInput").value = "";
+    document.getElementById("gateInput").focus();
+  }
+};
+
+async function boot() {
+  try {
+    if (localStorage.getItem(AUTH_KEY) === EXPECTED_HASH) {
+      unlockApp();
+      return;
+    }
+  } catch {}
+  const params = new URLSearchParams(window.location.search);
+  const k = params.get("k");
+  if (k) {
+    const h = await sha256Hex(k.trim());
+    if (h === EXPECTED_HASH) {
+      try { localStorage.setItem(AUTH_KEY, EXPECTED_HASH); } catch {}
+      params.delete("k");
+      const qs = params.toString();
+      const cleanUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      window.history.replaceState({}, "", cleanUrl);
+      unlockApp();
+      return;
+    }
+    document.getElementById("gateErr").textContent = "书签口令无效，请手动输入";
+  }
+}
+
+boot();
 </script>
 </body>
 </html>
