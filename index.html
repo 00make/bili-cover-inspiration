@@ -280,6 +280,30 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   }
 
+  /* Main Section Tabs */
+  .main-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .main-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--muted);
+    cursor: pointer; transition: all .15s;
+  }
+  .main-tab:hover { border-color: var(--border-strong); color: var(--text); }
+  .main-tab.active { background: linear-gradient(135deg, #2563eb, #3b82f6); border-color: #60a5fa; color: #fff; box-shadow: 0 4px 14px rgba(59,130,246,0.28); }
+  .main-tab .t-cnt { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.25); }
+  .pane.contain-pane { aspect-ratio: 16 / 10; background: #070a10; }
+  .pane.contain-pane img { object-fit: contain; }
+  .card:hover .pane.contain-pane img { transform: scale(1.015); }
+  .badge-omni { background: #10b981; color: #022c22; }
+  .badge-aspect { background: rgba(15, 23, 42, 0.88); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16); }
+  .tag.cyan { background: var(--cyan-soft); color: #67e8f9; border-color: rgba(6,182,212,0.3); }
+  .tag.green { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+  .p-modal-stage { background: #06080d; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 300px; }
+  .p-modal-stage img { max-width: 100%; max-height: 62vh; object-fit: contain; display: block; }
+  .p-summary { font-size: 11px; color: #cbd5e1; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .d-item img.contain { object-fit: contain; background: #06080d; }
+  .sec-hidden { display: none !important; }
+
   @media (max-width: 1120px) {
     .insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .m-cols { grid-template-columns: 1fr; }
@@ -326,9 +350,15 @@
       </div>
     </div>
 
+    <div class="main-tabs">
+      <button type="button" class="main-tab active" id="tabBili">🎯 B站爆款参考 <span class="t-cnt" id="tabBiliCnt">1412</span></button>
+      <button type="button" class="main-tab" id="tabPort">🧑‍💻 本人肖像底图库 <span class="t-cnt" id="tabPortCnt">246</span></button>
+    </div>
+
+    <div id="biliControls">
     <div class="track-bar" id="trackBar"></div>
 
-    <div class="filter-row">
+    <div class="filter-row" style="margin-top:8px;">
       <select id="selTopicL2"><option value="">二级主题：全部</option></select>
       <select id="selValue"><option value="">内容形态：全部</option></select>
       <select id="selArch"><option value="">标题原型：全部</option></select>
@@ -354,17 +384,59 @@
         <input id="txtSearch" type="search" placeholder="搜标题 / UP主 / 选题公式 / 设计规律 / 主题 / BV号..." />
       </div>
     </div>
+    </div>
+
+    <div id="portControls" class="sec-hidden">
+      <div class="track-bar" id="pTrackBar"></div>
+      <div class="filter-row" style="margin-top:8px;">
+        <select id="pSelAspect"><option value="">画幅：全部</option></select>
+        <select id="pSelScene"><option value="">场景环境：全部</option></select>
+        <select id="pSelSafe"><option value="">压字留白区：全部</option></select>
+        <select id="pSelTopic"><option value="">适配赛道：全部</option></select>
+        <select id="pSelShot"><option value="">景别：全部</option></select>
+        <select id="pSelGaze"><option value="">眼神姿态：全部</option></select>
+        <select id="pSelOutfit"><option value="">穿搭风格：全部</option></select>
+        <select id="pSelTier">
+          <option value="">AI评级：全部</option>
+          <option value="S">S 级精品</option>
+          <option value="A">A 级优质</option>
+          <option value="B">B 级可用</option>
+        </select>
+        <select id="pSelSort">
+          <option value="score">排序：综合推荐</option>
+          <option value="tier">排序：AI S级优先</option>
+          <option value="likeness">排序：相似度优先</option>
+          <option value="id">排序：编号顺序</option>
+          <option value="shuffle">排序：随机打乱</option>
+        </select>
+        <div class="search-wrap">
+          <input id="pTxtSearch" type="search" placeholder="搜编号 / 场景 / 角度 / 表情 / 穿搭 / 压字区 / 视觉描述..." />
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="insights" id="insightsBox"></section>
-  <div class="active-bar">
-    <div class="active-tags" id="activeTags"></div>
-    <div id="resultSummary"></div>
+  <div id="biliSection">
+    <section class="insights" id="insightsBox"></section>
+    <div class="active-bar">
+      <div class="active-tags" id="activeTags"></div>
+      <div id="resultSummary"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="pager" id="pager"></div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="pager" id="pager"></div>
+
+  <div id="portSection" class="sec-hidden">
+    <section class="insights" id="pInsightsBox"></section>
+    <div class="active-bar">
+      <div class="active-tags" id="pActiveTags"></div>
+      <div id="pResultSummary"></div>
+    </div>
+    <div class="grid" id="pGrid"></div>
+    <div class="pager" id="pPager"></div>
+  </div>
 </main>
 
 <!-- Detail Modal -->
@@ -427,6 +499,44 @@
   </div>
 </div>
 
+<!-- Portrait Detail Modal -->
+<div class="modal-bg" id="pModalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="m-head">
+      <div class="m-head-title" id="pmTitle"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="btnPCopyId">复制 ID</button>
+        <button id="btnPCopyCard" class="primary">📋 复制 Markdown 底图卡</button>
+        <button id="btnPCloseModal">✕ 关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="m-body">
+      <div class="m-cols">
+        <div class="p-modal-stage">
+          <img id="pmImg" alt="精选本人肖像底图" />
+        </div>
+        <div class="m-card">
+          <h3><span>🏷️ 精细标签与拍摄参数</span><span id="pmScoreBadge" class="meta-pill"></span></h3>
+          <div class="m-highlight green">
+            <div class="hl-lbl"><span>AI 视觉画面摘要</span></div>
+            <div id="pmSummary"></div>
+          </div>
+          <div class="kv-grid" id="pmKv"></div>
+        </div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnPPrev">← 上一张 (A)</button>
+        <button id="btnPNext">下一张 (D) →</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnPModalSave">☆ 加入备选单</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Shortlist Drawer -->
 <div class="drawer-bg" id="drawerBg">
   <div class="drawer">
@@ -464,11 +574,34 @@ let SHUFFLE_SEED = new Map();
 let MODAL_IDX = -1;
 let FLIP_STATE = 1; // 1=solo-new (default hide orig), 0=dual, 2=solo-orig
 
+let ACTIVE_TAB = "bili"; // bili | port
+let P_DATA = null;
+let P_ITEMS = [];
+let P_BY_ID = new Map();
+let P_FILTERED = [];
+let P_PAGE = 1;
+let P_TRACK = "ALL"; // ALL | STAR | OMNI | video_use_case
+let P_RANDOM_IDS = null;
+let P_SHUFFLE_SEED = new Map();
+let P_MODAL_IDX = -1;
+
 let SHORTLIST = [];
 try {
   const saved = JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "[]");
   if (Array.isArray(saved)) SHORTLIST = saved;
 } catch { SHORTLIST = []; }
+
+function slKey(kind, id) {
+  return `${kind}:${id}`;
+}
+function normSlKey(k) {
+  return (k.startsWith("bili:") || k.startsWith("port:")) ? k : `bili:${k}`;
+}
+function parseSlKey(k) {
+  const nk = normSlKey(k);
+  const idx = nk.indexOf(":");
+  return { kind: nk.slice(0, idx), id: nk.slice(idx + 1), key: nk };
+}
 
 function sha256Fallback(ascii) {
   function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
@@ -581,22 +714,26 @@ function saveShortlist() {
   document.getElementById("dCount").textContent = String(SHORTLIST.length);
 }
 
-function inShortlist(id) {
-  return SHORTLIST.includes(id);
+function inShortlist(id, kind = "bili") {
+  const key = slKey(kind, id);
+  return SHORTLIST.some(x => normSlKey(x) === key);
 }
 
-function toggleShortlist(id) {
+function toggleShortlist(id, kind = "bili") {
   if (!id) return;
-  if (SHORTLIST.includes(id)) {
-    SHORTLIST = SHORTLIST.filter(x => x !== id);
+  const key = slKey(kind, id);
+  if (SHORTLIST.some(x => normSlKey(x) === key)) {
+    SHORTLIST = SHORTLIST.filter(x => normSlKey(x) !== key);
     toast("已从备选单移除");
   } else {
-    SHORTLIST.unshift(id);
-    toast("已加入选题备选单");
+    SHORTLIST.unshift(key);
+    toast(kind === "port" ? "已加入备选底图" : "已加入选题备选单");
   }
   saveShortlist();
-  renderGrid();
+  if (DATA) renderGrid();
+  if (P_DATA) renderPortGrid();
   if (MODAL_IDX >= 0 && FILTERED[MODAL_IDX]) updateModalSaveBtn(FILTERED[MODAL_IDX].id);
+  if (P_MODAL_IDX >= 0 && P_FILTERED[P_MODAL_IDX]) updatePortModalSaveBtn(P_FILTERED[P_MODAL_IDX].id);
   if (document.getElementById("drawerBg").classList.contains("open")) renderDrawer();
 }
 
@@ -973,13 +1110,26 @@ function stepModal(delta) {
 
 function renderDrawer() {
   const listEl = document.getElementById("dList");
-  const validIds = SHORTLIST.filter(id => BY_ID.has(id));
-  if (!validIds.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:#93a4bc;padding:40px 14px;font-size:12px;">备选单还是空的，在卡片上点「☆ 备选」即可收集灵感。</div>`;
+  const entries = SHORTLIST.map(parseSlKey).filter(e => e.kind === "port" ? P_BY_ID.has(e.id) : BY_ID.has(e.id));
+  if (!entries.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:#93a4bc;padding:40px 14px;font-size:12px;">备选单还是空的，在卡片上点「☆ 备选」即可收集选题参考或本人底图。</div>`;
     return;
   }
-  listEl.innerHTML = validIds.map(id => {
-    const it = BY_ID.get(id);
+  listEl.innerHTML = entries.map(e => {
+    if (e.kind === "port") {
+      const p = P_BY_ID.get(e.id);
+      return `
+        <div class="d-item">
+          <img class="contain" src="./${esc(p.img)}" alt="" />
+          <div style="min-width:0;">
+            <div class="d-item-t">🧑‍💻 ${esc(p.id)} · ${esc(p.angle)}</div>
+            <div class="d-item-s">${esc(p.aspect)} · ${esc(p.video_use_case)} · ${esc(p.scene_env)}</div>
+          </div>
+          <button type="button" data-rm="${esc(e.key)}" title="移除">✕</button>
+        </div>
+      `;
+    }
+    const it = BY_ID.get(e.id);
     return `
       <div class="d-item">
         <img src="./${esc(it.swapped)}" alt="" />
@@ -987,13 +1137,362 @@ function renderDrawer() {
           <div class="d-item-t">${esc(it.title)}</div>
           <div class="d-item-s">${esc(it.author)} · ${esc(it.topic_l1)} · ${esc(it.layout_skeleton)}</div>
         </div>
-        <button type="button" data-rm="${esc(id)}" title="移除">✕</button>
+        <button type="button" data-rm="${esc(e.key)}" title="移除">✕</button>
       </div>
     `;
   }).join("");
   listEl.querySelectorAll("[data-rm]").forEach(el => {
-    el.onclick = () => toggleShortlist(el.getAttribute("data-rm"));
+    el.onclick = () => {
+      const parsed = parseSlKey(el.getAttribute("data-rm") || "");
+      toggleShortlist(parsed.id, parsed.kind);
+    };
   });
+}
+
+// === Portrait Library (246 Human-Approved) ===
+function pCompositeScore(p) {
+  const starB = p.mark === "star" ? 10 : 0;
+  const tierB = p.usability_tier === "S" ? 3 : (p.usability_tier === "A" ? 1.5 : 0);
+  const omniB = p.omni_avatar_ready ? 1.0 : 0;
+  return starB + tierB + omniB + (p.likeness_score || 0) * 1.2 + (p.realism_score || 0) * 1.0;
+}
+
+function formatPortraitMd(p) {
+  return [
+    `### ${p.mark === "star" ? "★ " : ""}${p.id}（${p.aspect} · ${p.usability_tier}级 · ${p.omni_avatar_ready ? "Omni可用" : "静态/封面"}）`,
+    `- **核心用途**：${p.video_use_case}`,
+    `- **场景 / 光影**：${p.scene_env} · ${p.lighting_tone}`,
+    `- **景别 / 角度 / 眼神**：${p.shot_scale} · ${p.camera_angle} · ${p.gaze_pose}`,
+    `- **穿搭 / 道具**：${p.outfit_style} · ${p.prop_subject}`,
+    `- **压字留白区**：${p.text_safe_zone}`,
+    `- **适配赛道**：${(p.best_for_topics || []).join(" / ")}`,
+    `- **画面摘要**：${p.visual_summary}`,
+    `- **生成参数**：${p.model_used} · 像${p.likeness_score}/5 · 真${p.realism_score}/5 · 参考槽:${(p.ref_slots || []).join(",")}`,
+  ].join("\n");
+}
+
+function getPortBaseList() {
+  return P_ITEMS.filter(p => {
+    if (P_TRACK === "STAR") return p.mark === "star";
+    if (P_TRACK === "OMNI") return !!p.omni_avatar_ready;
+    if (P_TRACK !== "ALL") return p.video_use_case === P_TRACK;
+    return true;
+  });
+}
+
+function renderPortTrackBar() {
+  const counts = new Map();
+  let starCnt = 0, omniCnt = 0;
+  P_ITEMS.forEach(p => {
+    if (p.mark === "star") starCnt++;
+    if (p.omni_avatar_ready) omniCnt++;
+    counts.set(p.video_use_case, (counts.get(p.video_use_case) || 0) + 1);
+  });
+  const uses = (P_DATA && P_DATA.vocab && P_DATA.vocab.video_use_case) || Array.from(counts.keys());
+  const pills = [
+    { key: "ALL", label: "全部肖像", count: P_ITEMS.length, cls: "" },
+    { key: "STAR", label: "★ 标星", count: starCnt, cls: "star-pill" },
+    { key: "OMNI", label: "🤖 Omni数字人可用", count: omniCnt, cls: "" },
+    ...uses.map(u => ({ key: u, label: u, count: counts.get(u) || 0, cls: "" })),
+  ];
+  const bar = document.getElementById("pTrackBar");
+  bar.innerHTML = pills.map(p =>
+    `<button type="button" class="track-pill ${p.cls} ${P_TRACK === p.key ? "active" : ""}" data-ptrack="${esc(p.key)}">${esc(p.label)} <span class="cnt">${p.count}</span></button>`
+  ).join("");
+  bar.querySelectorAll(".track-pill").forEach(btn => {
+    btn.onclick = () => {
+      P_TRACK = btn.getAttribute("data-ptrack") || "ALL";
+      P_RANDOM_IDS = null;
+      P_PAGE = 1;
+      renderPortTrackBar();
+      applyAndRenderPort();
+    };
+  });
+}
+
+function renderPortInsights(baseList) {
+  const box = document.getElementById("pInsightsBox");
+  const topicCounts = new Map();
+  baseList.forEach(p => (p.best_for_topics || []).forEach(t => topicCounts.set(t, (topicCounts.get(t) || 0) + 1)));
+  const topTopics = Array.from(topicCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+  const cols = [
+    { title: "🏠 高频场景环境（点击筛选）", kind: "scene", activeVal: document.getElementById("pSelScene").value, items: topN(baseList, x => x.scene_env, 6) },
+    { title: "📐 压字留白区", kind: "safe", activeVal: document.getElementById("pSelSafe").value, items: topN(baseList, x => x.text_safe_zone, 6) },
+    { title: "🎯 适配赛道", kind: "topic", activeVal: document.getElementById("pSelTopic").value, items: topTopics },
+    { title: "👀 眼神姿态", kind: "gaze", activeVal: document.getElementById("pSelGaze").value, items: topN(baseList, x => x.gaze_pose, 6) },
+  ];
+  box.innerHTML = cols.map(c => `
+    <div class="ins-col">
+      <div class="ins-title"><span>${esc(c.title)}</span><span>${baseList.length} 张</span></div>
+      <div class="ins-chips">
+        ${c.items.length ? c.items.map(([k, cnt]) => {
+          const isAct = c.activeVal === k;
+          return `<span class="ins-chip ${isAct ? "active" : ""}" data-pkind="${esc(c.kind)}" data-pval="${esc(k)}" title="${esc(k)} (${cnt})">${esc(shortTag(k, 12))}<span class="n">${cnt}</span></span>`;
+        }).join("") : `<span style="font-size:11px;color:#64748b;">暂无</span>`}
+      </div>
+    </div>
+  `).join("");
+  box.querySelectorAll(".ins-chip").forEach(el => {
+    el.onclick = () => {
+      const kind = el.getAttribute("data-pkind");
+      const val = el.getAttribute("data-pval") || "";
+      const mapId = { scene: "pSelScene", safe: "pSelSafe", topic: "pSelTopic", gaze: "pSelGaze" }[kind];
+      if (mapId) {
+        const s = document.getElementById(mapId);
+        s.value = s.value === val ? "" : val;
+      }
+      P_RANDOM_IDS = null;
+      P_PAGE = 1;
+      applyAndRenderPort();
+    };
+  });
+}
+
+function applyPortFilters() {
+  const aspect = document.getElementById("pSelAspect").value;
+  const scene = document.getElementById("pSelScene").value;
+  const safe = document.getElementById("pSelSafe").value;
+  const topic = document.getElementById("pSelTopic").value;
+  const shot = document.getElementById("pSelShot").value;
+  const gaze = document.getElementById("pSelGaze").value;
+  const outfit = document.getElementById("pSelOutfit").value;
+  const tier = document.getElementById("pSelTier").value;
+  const sort = document.getElementById("pSelSort").value;
+  const q = document.getElementById("pTxtSearch").value.trim().toLowerCase();
+
+  let list = getPortBaseList().filter(p => {
+    if (P_RANDOM_IDS && !P_RANDOM_IDS.has(p.id)) return false;
+    if (aspect && p.aspect !== aspect) return false;
+    if (scene && p.scene_env !== scene) return false;
+    if (safe && p.text_safe_zone !== safe) return false;
+    if (topic && !(p.best_for_topics || []).includes(topic)) return false;
+    if (shot && p.shot_scale !== shot) return false;
+    if (gaze && p.gaze_pose !== gaze) return false;
+    if (outfit && p.outfit_style !== outfit) return false;
+    if (tier && p.usability_tier !== tier) return false;
+    if (q) {
+      const hay = `${p.id} ${p.category} ${p.aspect} ${p.model_used} ${p.angle} ${p.expression} ${p.palette} ${p.scene} ${p.video_use_case} ${p.scene_env} ${p.shot_scale} ${p.camera_angle} ${p.gaze_pose} ${p.prop_subject} ${p.outfit_style} ${p.lighting_tone} ${p.text_safe_zone} ${(p.scene_tags||[]).join(" ")} ${(p.best_for_topics||[]).join(" ")} ${p.visual_summary}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === "tier") {
+    const rk = t => t === "S" ? 3 : (t === "A" ? 2 : 1);
+    list.sort((a, b) => rk(b.usability_tier) - rk(a.usability_tier) || pCompositeScore(b) - pCompositeScore(a));
+  } else if (sort === "likeness") {
+    list.sort((a, b) => (b.likeness_score || 0) - (a.likeness_score || 0) || (b.realism_score || 0) - (a.realism_score || 0));
+  } else if (sort === "id") {
+    list.sort((a, b) => a.id.localeCompare(b.id));
+  } else if (sort === "shuffle") {
+    list.sort((a, b) => (P_SHUFFLE_SEED.get(a.id) || 0) - (P_SHUFFLE_SEED.get(b.id) || 0));
+  } else {
+    list.sort((a, b) => pCompositeScore(b) - pCompositeScore(a) || a.id.localeCompare(b.id));
+  }
+  return list;
+}
+
+function renderPortActiveBar() {
+  const tags = [];
+  if (P_RANDOM_IDS) tags.push({ label: `🎲 随机底图 (${P_RANDOM_IDS.size})`, clear: () => { P_RANDOM_IDS = null; } });
+  [
+    ["pSelAspect", "画幅"], ["pSelScene", "场景"], ["pSelSafe", "压字区"],
+    ["pSelTopic", "赛道"], ["pSelShot", "景别"], ["pSelGaze", "姿态"],
+    ["pSelOutfit", "穿搭"], ["pSelTier", "评级"],
+  ].forEach(([id, lbl]) => {
+    const el = document.getElementById(id);
+    if (el.value) tags.push({ label: `${lbl}: ${shortTag(el.value, 14)}`, clear: () => { el.value = ""; } });
+  });
+  const q = document.getElementById("pTxtSearch").value.trim();
+  if (q) tags.push({ label: `搜索: ${q}`, clear: () => { document.getElementById("pTxtSearch").value = ""; } });
+
+  const box = document.getElementById("pActiveTags");
+  box.innerHTML = tags.map((t, i) => `<span class="af-chip" data-pi="${i}">${esc(t.label)} ✕</span>`).join("");
+  box.querySelectorAll(".af-chip").forEach(el => {
+    el.onclick = () => {
+      tags[Number(el.getAttribute("data-pi"))].clear();
+      P_PAGE = 1;
+      applyAndRenderPort();
+    };
+  });
+  const omni = P_FILTERED.filter(x => x.omni_avatar_ready).length;
+  document.getElementById("pResultSummary").textContent =
+    `当前匹配 ${P_FILTERED.length} 张 · 其中 Omni 数字人可用 ${omni} 张`;
+}
+
+function renderPortGrid() {
+  const totalPages = Math.max(1, Math.ceil(P_FILTERED.length / PAGE_SIZE));
+  if (P_PAGE > totalPages) P_PAGE = totalPages;
+  const slice = P_FILTERED.slice((P_PAGE - 1) * PAGE_SIZE, P_PAGE * PAGE_SIZE);
+  const grid = document.getElementById("pGrid");
+  if (!slice.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#93a4bc;padding:64px 20px;">当前筛选下暂无匹配肖像底图，点上方「重置筛选」重试。</div>`;
+  } else {
+    grid.innerHTML = slice.map((p, i) => {
+      const gIdx = (P_PAGE - 1) * PAGE_SIZE + i;
+      const saved = inShortlist(p.id, "port");
+      return `
+        <article class="card ${p.mark === "star" ? "is-star" : ""} ${saved ? "in-shortlist" : ""}">
+          <div class="media" data-pgidx="${gIdx}">
+            <div class="pane contain-pane">
+              <img loading="lazy" src="./${esc(p.img)}" alt="${esc(p.id)}" />
+              <span class="wm">内部研究参考</span>
+              ${p.mark === "star" ? `<span class="badge-tl star">★ 标星</span>` : `<span class="badge-tl">${esc(p.id)}</span>`}
+              <span class="badge-tr tier-${esc(p.usability_tier)}">${esc(p.usability_tier)}</span>
+              <span class="badge-bl badge-aspect">${esc(p.aspect)}</span>
+              ${p.omni_avatar_ready ? `<span class="badge-br badge-omni">Omni✓</span>` : ""}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="c-title" data-pgidx="${gIdx}" title="${esc(p.id + " · " + p.angle)}">${esc(p.id)} · ${esc(p.angle)}</div>
+            <div class="c-meta">${esc(p.video_use_case)} · 像${esc(p.likeness_score)} 真${esc(p.realism_score)} · ${esc(p.model_used)}</div>
+            <div class="tag-row">
+              <span class="tag green">${esc(shortTag(p.scene_env, 10))}</span>
+              <span class="tag cyan">${esc(shortTag(p.text_safe_zone, 10))}</span>
+              ${(p.best_for_topics || []).slice(0, 2).map(t => `<span class="tag topic">${esc(shortTag(t, 9))}</span>`).join("")}
+            </div>
+            <div class="p-summary" title="${esc(p.visual_summary)}">${esc(p.visual_summary)}</div>
+          </div>
+          <div class="card-foot">
+            <button type="button" data-popen="${gIdx}">看全维标签</button>
+            <button type="button" class="${saved ? "saved" : ""}" data-psave="${esc(p.id)}">${saved ? "✓ 已备选" : "☆ 备选"}</button>
+            <button type="button" data-pcopy="${esc(p.id)}">复制ID</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-pgidx]").forEach(el => el.onclick = () => openPortModal(Number(el.getAttribute("data-pgidx"))));
+    grid.querySelectorAll("[data-popen]").forEach(el => el.onclick = () => openPortModal(Number(el.getAttribute("data-popen"))));
+    grid.querySelectorAll("[data-psave]").forEach(el => el.onclick = () => toggleShortlist(el.getAttribute("data-psave"), "port"));
+    grid.querySelectorAll("[data-pcopy]").forEach(el => el.onclick = () => copyText(el.getAttribute("data-pcopy"), "已复制底图 ID"));
+  }
+
+  document.getElementById("pPager").innerHTML = `
+    <button type="button" id="pPgFirst">« 首页</button>
+    <button type="button" id="pPgPrev">‹ 上页</button>
+    <span class="meta-pill">第 <strong>${P_PAGE}</strong> / ${totalPages} 页（共 ${P_FILTERED.length} 张）</span>
+    <button type="button" id="pPgNext">下页 ›</button>
+    <button type="button" id="pPgLast">末页 »</button>
+  `;
+  document.getElementById("pPgFirst").onclick = () => goPortPage(1);
+  document.getElementById("pPgPrev").onclick = () => goPortPage(P_PAGE - 1);
+  document.getElementById("pPgNext").onclick = () => goPortPage(P_PAGE + 1);
+  document.getElementById("pPgLast").onclick = () => goPortPage(totalPages);
+}
+
+function goPortPage(p) {
+  const totalPages = Math.max(1, Math.ceil(P_FILTERED.length / PAGE_SIZE));
+  P_PAGE = Math.max(1, Math.min(totalPages, p));
+  renderPortGrid();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function applyAndRenderPort() {
+  const baseList = getPortBaseList();
+  P_FILTERED = applyPortFilters();
+  renderPortInsights(baseList);
+  renderPortActiveBar();
+  renderPortGrid();
+}
+
+function updatePortModalSaveBtn(id) {
+  const b = document.getElementById("btnPModalSave");
+  if (inShortlist(id, "port")) {
+    b.textContent = "✓ 已在备选单（点击移除）";
+    b.classList.add("active-btn");
+  } else {
+    b.textContent = "☆ 加入备选单";
+    b.classList.remove("active-btn");
+  }
+}
+
+function openPortModal(idx) {
+  if (!P_FILTERED.length) return;
+  P_MODAL_IDX = Math.max(0, Math.min(P_FILTERED.length - 1, idx));
+  renderPortModal();
+  document.getElementById("pModalBg").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closePortModal() {
+  document.getElementById("pModalBg").classList.remove("open");
+  document.body.style.overflow = "";
+  P_MODAL_IDX = -1;
+}
+
+function renderPortModal() {
+  if (P_MODAL_IDX < 0 || P_MODAL_IDX >= P_FILTERED.length) { closePortModal(); return; }
+  const p = P_FILTERED[P_MODAL_IDX];
+  document.getElementById("pmTitle").textContent =
+    `[${P_MODAL_IDX + 1}/${P_FILTERED.length}] ${p.mark === "star" ? "★ " : ""}${p.id} · ${p.angle}`;
+  document.getElementById("pmImg").src = "./" + p.img;
+  document.getElementById("pmScoreBadge").textContent = `${p.usability_tier}级 · 像${p.likeness_score} 真${p.realism_score} · ${p.aspect}`;
+  document.getElementById("pmSummary").textContent = p.visual_summary || "—";
+  document.getElementById("pmKv").innerHTML = kvHtml([
+    ["核心用途", p.video_use_case],
+    ["Omni数字人", p.omni_avatar_ready ? "✅ 可直接做口播底图" : "适合静态封面 / B-Roll"],
+    ["场景环境", p.scene_env],
+    ["光影色调", p.lighting_tone],
+    ["景别", p.shot_scale],
+    ["拍摄角度", p.camera_angle],
+    ["眼神姿态", p.gaze_pose],
+    ["穿搭风格", p.outfit_style],
+    ["道具主体", p.prop_subject],
+    ["压字留白区", p.text_safe_zone],
+    ["适配赛道", (p.best_for_topics || []).join(" / ")],
+    ["细化标签", (p.scene_tags || []).join(" · ")],
+    ["原始分类", `${p.category} · ${p.palette}`],
+    ["生成模型", `${p.model_used} (参考槽: ${(p.ref_slots || []).join(",")})`],
+  ]);
+  updatePortModalSaveBtn(p.id);
+}
+
+function stepPortModal(delta) {
+  if (!P_FILTERED.length) { closePortModal(); return; }
+  P_MODAL_IDX = Math.max(0, Math.min(P_FILTERED.length - 1, P_MODAL_IDX + delta));
+  renderPortModal();
+}
+
+async function ensurePortraitsLoaded() {
+  if (P_DATA) return;
+  try {
+    const resp = await fetch("./data/portraits.json");
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    P_DATA = await resp.json();
+    P_ITEMS = P_DATA.items || [];
+    P_BY_ID = new Map(P_ITEMS.map(p => [p.id, p]));
+    document.getElementById("tabPortCnt").textContent = String(P_DATA.meta.total);
+    const v = P_DATA.vocab || {};
+    fillSelect("pSelAspect", "画幅", v.aspect || []);
+    fillSelect("pSelScene", "场景环境", v.scene_env || []);
+    fillSelect("pSelSafe", "压字留白区", v.text_safe_zone || []);
+    fillSelect("pSelTopic", "适配赛道", v.best_for_topics || []);
+    fillSelect("pSelShot", "景别", v.shot_scale || []);
+    fillSelect("pSelGaze", "眼神姿态", v.gaze_pose || []);
+    fillSelect("pSelOutfit", "穿搭风格", v.outfit_style || []);
+    renderPortTrackBar();
+    applyAndRenderPort();
+  } catch (err) {
+    document.getElementById("pGrid").innerHTML =
+      `<div style="grid-column:1/-1;color:#fca5a5;padding:40px;text-align:center;">肖像库加载失败：${esc(err.message)}</div>`;
+  }
+}
+
+function switchTab(tab) {
+  ACTIVE_TAB = tab;
+  const isBili = tab === "bili";
+  document.getElementById("tabBili").classList.toggle("active", isBili);
+  document.getElementById("tabPort").classList.toggle("active", !isBili);
+  document.getElementById("biliControls").classList.toggle("sec-hidden", !isBili);
+  document.getElementById("biliSection").classList.toggle("sec-hidden", !isBili);
+  document.getElementById("portControls").classList.toggle("sec-hidden", isBili);
+  document.getElementById("portSection").classList.toggle("sec-hidden", isBili);
+  document.getElementById("btnView").style.display = isBili ? "" : "none";
+  if (!isBili) {
+    ensurePortraitsLoaded();
+  }
 }
 
 async function init() {
@@ -1055,6 +1554,21 @@ document.getElementById("btnLock").onclick = () => {
 };
 
 document.getElementById("btnRandom").onclick = () => {
+  if (ACTIVE_TAB === "port") {
+    P_RANDOM_IDS = null;
+    const pool = applyPortFilters();
+    if (!pool.length) return;
+    const copy = pool.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    P_RANDOM_IDS = new Set(copy.slice(0, Math.min(6, copy.length)).map(x => x.id));
+    P_PAGE = 1;
+    applyAndRenderPort();
+    toast(`已从当前肖像池随机抽取 ${P_RANDOM_IDS.size} 张`);
+    return;
+  }
   RANDOM_IDS = null;
   const pool = applyFilters();
   if (!pool.length) return;
@@ -1070,6 +1584,19 @@ document.getElementById("btnRandom").onclick = () => {
 };
 
 document.getElementById("btnReset").onclick = () => {
+  if (ACTIVE_TAB === "port") {
+    P_TRACK = "ALL";
+    P_RANDOM_IDS = null;
+    ["pSelAspect", "pSelScene", "pSelSafe", "pSelTopic", "pSelShot", "pSelGaze", "pSelOutfit", "pSelTier"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("pSelSort").value = "score";
+    document.getElementById("pTxtSearch").value = "";
+    P_PAGE = 1;
+    renderPortTrackBar();
+    applyAndRenderPort();
+    return;
+  }
   TRACK = "ALL";
   AUTHOR_FILTER = "";
   RANDOM_IDS = null;
@@ -1081,6 +1608,39 @@ document.getElementById("btnReset").onclick = () => {
   PAGE = 1;
   renderTrackBar();
   applyAndRender();
+};
+
+document.getElementById("tabBili").onclick = () => switchTab("bili");
+document.getElementById("tabPort").onclick = () => switchTab("port");
+
+["pSelAspect", "pSelScene", "pSelSafe", "pSelTopic", "pSelShot", "pSelGaze", "pSelOutfit", "pSelTier", "pSelSort"].forEach(id => {
+  document.getElementById(id).onchange = () => {
+    if (id === "pSelSort" && document.getElementById(id).value === "shuffle") {
+      P_ITEMS.forEach(p => P_SHUFFLE_SEED.set(p.id, Math.random()));
+    }
+    P_RANDOM_IDS = null;
+    P_PAGE = 1;
+    applyAndRenderPort();
+  };
+});
+document.getElementById("pTxtSearch").oninput = () => {
+  P_RANDOM_IDS = null;
+  P_PAGE = 1;
+  applyAndRenderPort();
+};
+
+document.getElementById("btnPCloseModal").onclick = closePortModal;
+document.getElementById("pModalBg").onclick = e => { if (e.target.id === "pModalBg") closePortModal(); };
+document.getElementById("btnPPrev").onclick = () => stepPortModal(-1);
+document.getElementById("btnPNext").onclick = () => stepPortModal(1);
+document.getElementById("btnPCopyId").onclick = () => {
+  if (P_MODAL_IDX >= 0 && P_FILTERED[P_MODAL_IDX]) copyText(P_FILTERED[P_MODAL_IDX].id, "已复制底图 ID");
+};
+document.getElementById("btnPCopyCard").onclick = () => {
+  if (P_MODAL_IDX >= 0 && P_FILTERED[P_MODAL_IDX]) copyText(formatPortraitMd(P_FILTERED[P_MODAL_IDX]), "已复制 Markdown 底图卡");
+};
+document.getElementById("btnPModalSave").onclick = () => {
+  if (P_MODAL_IDX >= 0 && P_FILTERED[P_MODAL_IDX]) toggleShortlist(P_FILTERED[P_MODAL_IDX].id, "port");
 };
 
 document.getElementById("btnCloseModal").onclick = closeModal;
@@ -1101,27 +1661,43 @@ document.getElementById("btnCopyCard").onclick = () => {
   if (MODAL_IDX >= 0 && FILTERED[MODAL_IDX]) copyText(formatMarkdownCard(FILTERED[MODAL_IDX]), "已复制 Markdown 选题卡");
 };
 
-document.getElementById("btnShortlist").onclick = () => {
+document.getElementById("btnShortlist").onclick = async () => {
+  if (SHORTLIST.some(x => normSlKey(x).startsWith("port:")) && !P_DATA) {
+    await ensurePortraitsLoaded();
+  }
   renderDrawer();
   document.getElementById("drawerBg").classList.add("open");
 };
 document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("drawerBg").classList.remove("open");
 document.getElementById("drawerBg").onclick = e => { if (e.target.id === "drawerBg") document.getElementById("drawerBg").classList.remove("open"); };
 document.getElementById("btnCopyShortlist").onclick = () => {
-  const valid = SHORTLIST.map(id => BY_ID.get(id)).filter(Boolean);
-  if (!valid.length) { toast("备选单为空"); return; }
-  const md = `# 我的选题备选单 (${valid.length} 条)\n\n` + valid.map(formatMarkdownCard).join("\n\n---\n\n");
-  copyText(md, `已复制 ${valid.length} 条选题清单`);
+  const entries = SHORTLIST.map(parseSlKey);
+  const blocks = [];
+  entries.forEach(e => {
+    if (e.kind === "port" && P_BY_ID.has(e.id)) blocks.push(formatPortraitMd(P_BY_ID.get(e.id)));
+    else if (e.kind === "bili" && BY_ID.has(e.id)) blocks.push(formatMarkdownCard(BY_ID.get(e.id)));
+  });
+  if (!blocks.length) { toast("备选单为空"); return; }
+  const md = `# 我的选题与底图备选单 (${blocks.length} 条)\n\n` + blocks.join("\n\n---\n\n");
+  copyText(md, `已复制 ${blocks.length} 条备选清单`);
 };
 document.getElementById("btnClearShortlist").onclick = () => {
   SHORTLIST = [];
   saveShortlist();
   renderDrawer();
-  renderGrid();
+  if (DATA) renderGrid();
+  if (P_DATA) renderPortGrid();
   toast("已清空备选单");
 };
 
 document.addEventListener("keydown", e => {
+  if (P_MODAL_IDX >= 0) {
+    const k = e.key.toLowerCase();
+    if (k === "escape") closePortModal();
+    else if (k === "arrowleft" || k === "a") stepPortModal(-1);
+    else if (k === "arrowright" || k === "d") stepPortModal(1);
+    return;
+  }
   if (MODAL_IDX < 0) return;
   const k = e.key.toLowerCase();
   if (k === "escape") closeModal();
